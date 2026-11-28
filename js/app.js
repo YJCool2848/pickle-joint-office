@@ -773,7 +773,7 @@
     for (var i = 0; i < ZONES.length; i++) {
       var z = ZONES[i];
       var cx = (z.x + z.w / 2) * TILE;
-      var cy = (z.y + z.h) * TILE - 20;
+      var cy = (z.y + z.h) * TILE - 23;
       if (ls) ctx.letterSpacing = '0.6px';
       ctx.font = '700 10px ' + FONT;
       ctx.fillStyle = 'rgba(255,255,255,0.20)';
@@ -781,7 +781,7 @@
       if (ls) ctx.letterSpacing = '1.3px';
       ctx.font = '700 6.5px ' + FONT;
       ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillText(z.en, cx, cy + 11.5);
+      ctx.fillText(z.en, cx, cy + 12.8);
     }
     if (ls) ctx.letterSpacing = '0px';
   }
