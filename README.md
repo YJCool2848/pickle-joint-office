@@ -73,13 +73,13 @@ python3 -m http.server 8080
 
 ```
 index.html          화면 골격
-styles.css          픽셀 UI 스타일
+styles.css          UI 스타일 (글꼴: Pretendard)
 js/map.js           캔버스 도트 아트(바닥·가구·캐릭터) 렌더러
 js/app.js           이동·상태·동기화(BroadcastChannel / Firebase)·패널 UI
-assets/             Galmuri 픽셀 폰트, 파비콘
+assets/             파비콘
 ```
 
 ## 크레딧
 
-- 폰트: [Galmuri](https://github.com/quiple/galmuri) (SIL Open Font License 1.1)
+- 폰트: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License 1.1) — jsDelivr CDN에서 불러오고, 막힐 때는 Noto Sans KR·Apple SD Gothic Neo·Malgun Gothic으로 대체됩니다.
 - 폰트를 뺀 나머지 코드·도트 그래픽: 이 저장소에 직접 작성, 이미지 파일 없이 캔버스 사각형으로 그립니다.

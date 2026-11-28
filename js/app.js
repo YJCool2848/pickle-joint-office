@@ -11,6 +11,9 @@
   var TILE = OM.TILE, COLS = OM.COLS, ROWS = OM.ROWS, W = OM.W, H = OM.H;
   var ZONES = OM.ZONES, PRESETS = OM.PRESETS, PRESET_MAP = OM.PRESET_MAP;
 
+  /* 캔버스 글꼴 — Pretendard(웹폰트) → 시스템 한글 고딕 */
+  var FONT = '"Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
+
   /* ---------------- 유틸 ---------------- */
   function $(s, root) { return (root || document).querySelector(s); }
   function $$(s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); }
@@ -707,19 +710,54 @@
     c.closePath();
   }
 
+  /* 말풍선 줄바꿈 — 띄어쓰기 단위로 끊고, 마지막 줄에 한두 글자만 남지 않게 고른다 */
   function wrapText(text, maxW, maxLines) {
+    var src = String(text).replace(/\s+/g, ' ').trim();
+    var words = src.split(' ');
     var out = [], line = '';
-    var chars = String(text).replace(/\s+/g, ' ').split('');
-    for (var i = 0; i < chars.length; i++) {
-      var test = line + chars[i];
-      if (ctx.measureText(test).width > maxW && line) {
-        out.push(line);
-        line = chars[i];
-      } else {
-        line = test;
+
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      var test = line ? line + ' ' + w : w;
+      if (ctx.measureText(test).width <= maxW) { line = test; continue; }
+
+      /* maxW 보다 긴 단어는 글자 단위로 끊는다 */
+      if (ctx.measureText(w).width > maxW) {
+        if (line) { out.push(line); line = ''; }
+        var rest = w;
+        while (rest.length > 1 && ctx.measureText(rest).width > maxW) {
+          var n = rest.length;
+          while (n > 1 && ctx.measureText(rest.slice(0, n)).width > maxW) n--;
+          out.push(rest.slice(0, n));
+          rest = rest.slice(n);
+        }
+        line = rest;
+        continue;
       }
+
+      if (line) out.push(line);
+      line = w;
     }
     if (line) out.push(line);
+
+    /* 마지막 줄이 너무 짧으면 앞 줄에서 단어 하나를 내려 고르게 만든다 */
+    if (out.length > 1) {
+      var li = out.length - 1;
+      if (out[li].length <= 2) {
+        var prev = out[li - 1].split(' ');
+        while (prev.length > 1) {
+          var cand = prev[prev.length - 1] + ' ' + out[li];
+          if (ctx.measureText(cand).width <= maxW) {
+            prev.pop();
+            out[li - 1] = prev.join(' ');
+            out[li] = cand;
+            break;
+          }
+          prev.pop();
+        }
+      }
+    }
+
     if (out.length > maxLines) {
       out = out.slice(0, maxLines);
       var last = out[maxLines - 1];
@@ -729,19 +767,23 @@
   }
 
   function drawZoneLabels() {
+    var ls = ('letterSpacing' in ctx);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (var i = 0; i < ZONES.length; i++) {
       var z = ZONES[i];
       var cx = (z.x + z.w / 2) * TILE;
-      var cy = (z.y + z.h) * TILE - 16;
-      ctx.font = '700 9px Galmuri11, sans-serif';
-      ctx.fillStyle = 'rgba(255,255,255,0.15)';
+      var cy = (z.y + z.h) * TILE - 20;
+      if (ls) ctx.letterSpacing = '0.6px';
+      ctx.font = '700 10px ' + FONT;
+      ctx.fillStyle = 'rgba(255,255,255,0.20)';
       ctx.fillText(z.name, cx, cy);
-      ctx.font = '600 5.5px Galmuri9, monospace';
-      ctx.fillStyle = 'rgba(255,255,255,0.09)';
-      ctx.fillText(z.en, cx, cy + 8);
+      if (ls) ctx.letterSpacing = '1.3px';
+      ctx.font = '700 6.5px ' + FONT;
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillText(z.en, cx, cy + 10.5);
     }
+    if (ls) ctx.letterSpacing = '0px';
   }
 
   function drawTag(a, ts) {
@@ -751,18 +793,18 @@
     var headTop = base - 20 - (ps.top || 0);
     var name = a.name;
 
-    ctx.font = '600 9.5px Galmuri11, sans-serif';
+    ctx.font = '600 10px ' + FONT;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     var tw = ctx.measureText(name).width;
-    var h = 12;
-    var w = Math.max(22, tw + 13);
+    var h = 13.5;
+    var w = Math.max(24, Math.ceil(tw) + 17);
     var bx = Math.round(u - w / 2);
-    var by = Math.round(headTop - h - 3);
+    var by = Math.round(headTop - h - 4);
     bx = clamp(bx, 1, W - w - 1);
     by = Math.max(1, by);
 
-    roundRect(ctx, bx, by, w, h, 3);
+    roundRect(ctx, bx, by, w, h, 4);
     ctx.fillStyle = a.isMe ? 'rgba(85,58,180,0.94)' : 'rgba(14,11,26,0.9)';
     ctx.fill();
     ctx.strokeStyle = a.isMe ? 'rgba(196,181,253,0.9)' : 'rgba(124,110,190,0.5)';
@@ -771,11 +813,11 @@
 
     ctx.fillStyle = statusColor(a.status);
     ctx.beginPath();
-    ctx.arc(bx + 4.6, by + h / 2, 1.9, 0, Math.PI * 2);
+    ctx.arc(bx + 6, by + h / 2, 2, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(name, bx + 8.4, by + h / 2 + 0.5);
+    ctx.fillText(name, bx + 10.5, by + h / 2 + 0.6);
 
     /* 말풍선 */
     if (a.bubble && a.bubble.until > ts) {
@@ -784,22 +826,22 @@
   }
 
   function drawBubble(a, cx, bottomY) {
-    ctx.font = '600 9px Galmuri11, sans-serif';
-    var lines = wrapText(a.bubble.text, 92, 3);
-    var lh = 11.5;
+    ctx.font = '500 9.5px ' + FONT;
+    var lines = wrapText(a.bubble.text, 118, 3);
+    var lh = 13;
     var wmax = 0;
     for (var i = 0; i < lines.length; i++) wmax = Math.max(wmax, ctx.measureText(lines[i]).width);
-    var bw = Math.max(26, wmax + 11);
-    var bh = lines.length * lh + 6;
+    var bw = Math.max(30, Math.ceil(wmax) + 14);
+    var bh = lines.length * lh + 8;
     var bx = Math.round(clamp(cx - bw / 2, 2, W - bw - 2));
     var by = Math.round(Math.max(2, bottomY - bh - 4));
 
     /* 그림자 */
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    roundRect(ctx, bx + 1, by + 2, bw, bh, 4);
+    roundRect(ctx, bx + 1, by + 2, bw, bh, 5);
     ctx.fill();
 
-    roundRect(ctx, bx, by, bw, bh, 4);
+    roundRect(ctx, bx, by, bw, bh, 5);
     ctx.fillStyle = '#fdfbff';
     ctx.fill();
     ctx.strokeStyle = '#2a2050';
@@ -827,7 +869,7 @@
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     for (var j = 0; j < lines.length; j++) {
-      ctx.fillText(lines[j], bx + 5.5, by + 5 + lh / 2 + j * lh);
+      ctx.fillText(lines[j], bx + 7, by + 4 + lh / 2 + j * lh);
     }
   }
 
@@ -1389,6 +1431,13 @@
 
     refreshPlayerZone();
     requestAnimationFrame(frame);
+
+    /* 캔버스 글씨가 웹폰트로 바로 나오도록 미리 불러 둔다 */
+    if (document.fonts && document.fonts.load) {
+      ['400 10px', '500 10px', '600 10px', '700 10px'].forEach(function (spec) {
+        try { document.fonts.load(spec + ' "Pretendard Variable"', '가나다 ABC'); } catch (e) {}
+      });
+    }
     addSystemLine('이 브라우저에는 ' + (bc ? 'BroadcastChannel' : 'localStorage') + ' 동기화가 켜져 있어요. 여러 탭에서 열면 서로 보입니다.');
 
     setTimeout(function () {

@@ -1,30 +1,11 @@
 /* ============================================================
-   Joint Pickle Office — 픽셀 비서실 UI
+   Joint Pickle Office — 비서실 UI
+   글꼴: Pretendard (CDN) · 폴백 Noto Sans KR / Apple SD Gothic Neo / Malgun Gothic
    ============================================================ */
 
-@font-face {
-  font-family: 'Galmuri11';
-  src: url('assets/Galmuri11.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Galmuri11';
-  src: url('assets/Galmuri11-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Galmuri9';
-  src: url('assets/Galmuri9.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
+  --font-sans: 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, 'Pretendard Variable', 'Noto Sans KR', monospace;
   --bg: #0b0912;
   --bg2: #110e21;
   --panel: #151129;
@@ -55,9 +36,9 @@ html, body {
   height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: 'Galmuri11', 'DungGeunMo', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  font-family: var(--font-sans);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior: none;
 }
@@ -128,12 +109,13 @@ input, select, textarea { font-family: inherit; }
   color: #fff;
 }
 .brand-text p {
-  font-family: 'Galmuri9', monospace;
-  font-size: 8px;
-  letter-spacing: 2.2px;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.7px;
   color: var(--dim2);
   white-space: nowrap;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .topbar-actions { display: flex; align-items: center; gap: 8px; }
@@ -517,13 +499,15 @@ kbd {
   line-height: 1.25;
 }
 .pname .tag {
-  font-family: 'Galmuri9', monospace;
-  font-size: 8px;
-  padding: 1px 4px;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
   border-radius: 4px;
   background: #4a34a0;
   color: #fff;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.2px;
+  line-height: 1.4;
 }
 .pname .tag.bot { background: #2f4a68; color: #b9dcff; }
 .pname .tag.peer { background: #1f5a4c; color: #b6ffee; }
@@ -714,7 +698,7 @@ kbd {
 .msg-body { min-width: 0; }
 .msg-head { display: flex; align-items: baseline; gap: 6px; }
 .msg-name { font-size: 10.5px; color: var(--purple-l); }
-.msg-time { font-family: 'Galmuri9', monospace; font-size: 8px; color: #5f5789; }
+.msg-time { font-family: var(--font-sans); font-size: 9.5px; font-variant-numeric: tabular-nums; color: #5f5789; }
 .msg-text {
   font-size: 12px;
   line-height: 1.45;
@@ -913,12 +897,12 @@ kbd {
   line-height: 1.55;
   color: #cfc9ee;
 }
-.steps li::marker { color: var(--purple); font-family: 'Galmuri9', monospace; }
+.steps li::marker { color: var(--purple); font-family: var(--font-sans); font-weight: 600; }
 .steps b { color: #fff; }
 .steps a { color: var(--purple-l); }
 .steps code {
-  font-family: 'Galmuri9', monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   background: #241d47;
   border: 1px solid #3a2f70;
   border-radius: 4px;
@@ -933,9 +917,9 @@ kbd {
   background: #0c0a17;
   border: 1px solid #2b2358;
   color: #b9f5d0;
-  font-family: 'Galmuri9', monospace;
-  font-size: 9.5px;
-  line-height: 1.5;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.6;
   overflow-x: auto;
 }
 .warn {
@@ -959,7 +943,7 @@ kbd {
   background: #0f0c1e;
   color: var(--text);
   font-size: 12px;
-  font-family: 'Galmuri9', monospace;
+  font-family: var(--font-mono);
 }
 .db-form input:focus { outline: none; border-color: var(--purple); }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 2px; }
