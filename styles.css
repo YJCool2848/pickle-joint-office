@@ -872,10 +872,13 @@ kbd {
 .modal-body {
   padding: 14px;
   overflow-y: auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
+/* 내용이 길어지면 카드 안에서 스크롤되도록 자식 요소가 눌리지 않게 한다 */
+.modal-body > * { flex-shrink: 0; }
 .lead { font-size: 12px; line-height: 1.65; color: #cfc9ee; }
 .lead b { color: #fff; }
 
