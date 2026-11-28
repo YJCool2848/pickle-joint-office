@@ -183,10 +183,9 @@
 
   /* ---------------- 캔버스 크기 / 카메라 ---------------- */
   function resize() {
-    var rect = shell.getBoundingClientRect();
+    var cw = Math.max(220, shell.clientWidth || Math.floor(shell.getBoundingClientRect().width));
+    var ch = Math.max(160, shell.clientHeight || Math.floor(shell.getBoundingClientRect().height));
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var cw = Math.max(220, Math.floor(rect.width));
-    var ch = Math.max(160, Math.floor(rect.height));
     view.cw = cw; view.ch = ch; view.dpr = dpr;
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);

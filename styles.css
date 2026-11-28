@@ -206,6 +206,7 @@ input, select, textarea { font-family: inherit; }
 .btn-ghost:hover { color: var(--text); background: #1d1740; }
 .btn-sm { padding: 6px 10px; font-size: 11px; box-shadow: 0 2px 0 #171233; }
 .btn[disabled] { opacity: 0.5; cursor: progress; }
+.lbl-sm { display: none; }
 
 .icon-btn {
   appearance: none;
@@ -978,8 +979,11 @@ kbd {
   .conn #connText { display: none; }
   .conn { gap: 0; }
   .btn .lbl { display: none; }
+  #btnDb .lbl-sm { display: inline; }
   .btn { padding: 8px 10px; }
   .btn-primary { padding: 8px 11px; }
+  .btn-primary .lbl-sm { font-size: 11px; }
+  .inline-form input, .chat-form input, .field > input, .field select, .db-form input { font-size: 16px; }
 
   .stage { flex-direction: column; }
   .map-shell {

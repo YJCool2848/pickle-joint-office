@@ -824,8 +824,8 @@
     drawClock(c, 22);
     drawWindow(c, 28, 4);
     drawHangingPlant(c, 24);
-    drawWallArt(c, 35);
-    drawWindow(c, 38, 3);
+    drawWallArt(c, 37);
+    drawWindow(c, 39, 3);
     drawWhiteboard(c, 29, 7);
 
     /* --- 1) 개인 워크스테이션 --- */
