@@ -777,11 +777,11 @@
       if (ls) ctx.letterSpacing = '0.6px';
       ctx.font = '700 10px ' + FONT;
       ctx.fillStyle = 'rgba(255,255,255,0.20)';
-      ctx.fillText(z.name, cx, cy);
+      ctx.fillText(z.name, cx, cy - 0.5);
       if (ls) ctx.letterSpacing = '1.3px';
       ctx.font = '700 6.5px ' + FONT;
       ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillText(z.en, cx, cy + 10.5);
+      ctx.fillText(z.en, cx, cy + 11.5);
     }
     if (ls) ctx.letterSpacing = '0px';
   }
@@ -797,10 +797,10 @@
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     var tw = ctx.measureText(name).width;
-    var h = 13.5;
+    var h = 14.5;
     var w = Math.max(24, Math.ceil(tw) + 17);
     var bx = Math.round(u - w / 2);
-    var by = Math.round(headTop - h - 4);
+    var by = Math.round(headTop - h - 3.5);
     bx = clamp(bx, 1, W - w - 1);
     by = Math.max(1, by);
 
@@ -813,11 +813,11 @@
 
     ctx.fillStyle = statusColor(a.status);
     ctx.beginPath();
-    ctx.arc(bx + 6, by + h / 2, 2, 0, Math.PI * 2);
+    ctx.arc(bx + 6, by + h / 2 - 0.4, 2, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(name, bx + 10.5, by + h / 2 + 0.6);
+    ctx.fillText(name, bx + 10.5, by + h / 2 - 0.6);
 
     /* 말풍선 */
     if (a.bubble && a.bubble.until > ts) {
