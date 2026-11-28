@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>합동 피클 비서실 · Joint Pickle Office</title>
+<meta name="description" content="피클들이 함께 쓰는 픽셀 아트 합동 비서실 오피스 맵. 클릭·키보드로 걸어 다니고, 채팅·메모를 나누고, Firebase로 여러 기기를 실시간 연결하세요." />
+<meta name="theme-color" content="#0e0c16" />
+<meta property="og:title" content="합동 피클 비서실 · Joint Pickle Office" />
+<meta property="og:description" content="개더타운풍 픽셀 아트 오피스에서 피클들이 함께 일합니다." />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="assets/Galmuri11.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">ㅅ</div>
+      <div class="brand-text">
+        <h1>합동 피클 비서실</h1>
+        <p>JOINT PICKLE OFFICE</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="conn" id="connBadge" data-mode="local" title="연결 상태">
+        <span class="conn-dot"></span><span id="connText">로컬 모드</span>
+      </div>
+      <button class="btn btn-ghost" id="btnShare" type="button" title="초대 링크 복사">
+        <span class="ico">🔗</span><span class="lbl">공유</span>
+      </button>
+      <button class="btn btn-primary" id="btnDb" type="button">
+        <span class="ico">⚡</span><span class="lbl">실시간 DB 연결</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <section class="map-shell" id="mapShell">
+      <canvas id="office" aria-label="합동 피클 비서실 오피스 맵"></canvas>
+
+      <div class="hud hud-left">
+        <div class="zone-chip" id="hudZone">
+          <span class="zc-emoji" id="hudZoneEmoji">💻</span>
+          <span class="zc-text">
+            <b id="hudZoneName">개인 워크스테이션</b>
+            <i id="hudZoneStatus">업무 중</i>
+          </span>
+        </div>
+        <div class="online-chip" id="hudCount"><span class="on-dot"></span><span id="hudCountText">1명 접속 중</span></div>
+      </div>
+
+      <div class="hud hud-right">
+        <button class="mini-btn" id="btnView" type="button" title="보기 전환">🗺️</button>
+        <button class="mini-btn" id="btnHelp" type="button" title="조작 안내">❔</button>
+      </div>
+
+      <div class="map-tip" id="mapTip">클릭하거나 <kbd>WASD</kbd>·<kbd>방향키</kbd>로 이동 · 채팅은 <kbd>Enter</kbd></div>
+
+      <div class="dpad" id="dpad" aria-label="이동 버튼">
+        <button type="button" class="dpad-btn up" data-dir="up" aria-label="위">▲</button>
+        <button type="button" class="dpad-btn left" data-dir="left" aria-label="왼쪽">◀</button>
+        <button type="button" class="dpad-btn down" data-dir="down" aria-label="아래">▼</button>
+        <button type="button" class="dpad-btn right" data-dir="right" aria-label="오른쪽">▶</button>
+      </div>
+
+      <div class="toasts" id="toasts" aria-live="polite"></div>
+      <div class="errbar" id="errbar" hidden></div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <nav class="tabs" id="tabs" role="tablist">
+        <button class="tab is-active" data-tab="people" type="button">👥 피플</button>
+        <button class="tab" data-tab="board" type="button">📋 보드</button>
+        <button class="tab" data-tab="chat" type="button">💬 대화</button>
+        <button class="tab" data-tab="me" type="button">🙋 나</button>
+      </nav>
+
+      <!-- 피플 -->
+      <section class="pane is-active" data-pane="people">
+        <header class="pane-head">
+          <h2>접속 중인 피클</h2>
+          <span class="pill" id="peopleCount">1</span>
+        </header>
+        <ul class="people" id="peopleList"></ul>
+        <div class="pane-foot">
+          <label class="switch">
+            <input type="checkbox" id="botsToggle" checked />
+            <span class="switch-track"><span class="switch-knob"></span></span>
+            <span class="switch-label">시뮬레이션 동료 피클<em>혼자 둘러볼 때 방을 채워 줍니다</em></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 보드 -->
+      <section class="pane" data-pane="board">
+        <header class="pane-head">
+          <h2>공유 보드</h2>
+          <span class="pill" id="boardCount">0</span>
+        </header>
+        <div class="seg" id="boardSeg">
+          <button class="is-active" data-kind="todos" type="button">✅ 할 일</button>
+          <button data-kind="notes" type="button">📝 메모</button>
+        </div>
+
+        <div class="board-box" data-kind="todos">
+          <form class="inline-form" id="todoForm">
+            <input id="todoInput" type="text" maxlength="80" placeholder="할 일을 적고 Enter" autocomplete="off" />
+            <button class="btn btn-sm btn-primary" type="submit">추가</button>
+          </form>
+          <ul class="todos" id="todoList"></ul>
+        </div>
+
+        <div class="board-box" data-kind="notes" hidden>
+          <form class="inline-form" id="noteForm">
+            <input id="noteInput" type="text" maxlength="120" placeholder="공유 메모를 적고 Enter" autocomplete="off" />
+            <button class="btn btn-sm btn-primary" type="submit">남기기</button>
+          </form>
+          <ul class="notes" id="noteList"></ul>
+        </div>
+      </section>
+
+      <!-- 대화 -->
+      <section class="pane" data-pane="chat">
+        <header class="pane-head">
+          <h2>실시간 대화</h2>
+          <button class="link-btn" id="btnClearChat" type="button">지우기</button>
+        </header>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="quick" id="quickPhrases">
+          <button type="button" data-say="회의 5분 뒤에 시작해요 🗣️">회의 시작</button>
+          <button type="button" data-say="자료실에서 보고서 찾았어요 📚">자료 찾음</button>
+          <button type="button" data-say="커피 한 잔 하고 올게요 ☕">커피 타임</button>
+          <button type="button" data-say="수고 많으셨어요 👏">칭찬</button>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" maxlength="140" placeholder="메시지를 입력 (Enter)" autocomplete="off" />
+          <button class="btn btn-primary" type="submit">보내기</button>
+        </form>
+      </section>
+
+      <!-- 나 -->
+      <section class="pane" data-pane="me">
+        <header class="pane-head">
+          <h2>내 캐릭터</h2>
+          <span class="pill" id="myPresetName">슈어</span>
+        </header>
+        <label class="field">
+          <span class="field-label">이름표</span>
+          <input id="nameInput" type="text" maxlength="12" autocomplete="off" />
+        </label>
+        <div class="field">
+          <span class="field-label">캐릭터 프리셋</span>
+          <div class="presets" id="presetList"></div>
+        </div>
+        <label class="field">
+          <span class="field-label">상태</span>
+          <select id="statusSelect">
+            <option value="auto">자동 (구역에 따라)</option>
+            <option value="업무 중">업무 중</option>
+            <option value="회의 중">회의 중</option>
+            <option value="자료 정리 중">자료 정리 중</option>
+            <option value="휴식 중">휴식 중</option>
+            <option value="자리 비움">자리 비움</option>
+          </select>
+        </label>
+        <div class="field">
+          <span class="field-label">이모트</span>
+          <div class="emotes" id="emotes">
+            <button type="button" data-emote="👋 안녕하세요!">👋</button>
+            <button type="button" data-emote="☕ 커피 한 잔">☕</button>
+            <button type="button" data-emote="💡 좋은 생각이에요!">💡</button>
+            <button type="button" data-emote="✅ 확인했습니다">✅</button>
+            <button type="button" data-emote="🔥 집중 모드">🔥</button>
+            <button type="button" data-emote="🙏 감사합니다">🙏</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">구역으로 이동</span>
+          <div class="zone-chips" id="zoneChips"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<!-- 실시간 DB 모달 -->
+<div class="modal" id="dbModal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dbTitle">
+    <header class="modal-head">
+      <h2 id="dbTitle">⚡ 실시간 DB 연결</h2>
+      <button class="icon-btn" id="btnCloseModal" type="button" aria-label="닫기">✕</button>
+    </header>
+
+    <div class="modal-body">
+      <p class="lead">
+        Firebase Realtime Database(무료 Spark 플랜)를 연결하면 <b>여러 기기·여러 피클</b>이 같은 방에서
+        실시간으로 만납니다. 연결하지 않아도 이 브라우저에서는 바로 움직이고, 같은 브라우저의 다른 탭과는 자동으로 동기화됩니다.
+      </p>
+
+      <details class="guide" open>
+        <summary>3분 만에 무료 DB 만들기</summary>
+        <ol class="steps">
+          <li><a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> 접속 → <b>프로젝트 만들기</b> (요금제는 <b>Spark(무료)</b> 그대로).</li>
+          <li>왼쪽 메뉴 <b>빌드 → Realtime Database → 데이터베이스 만들기</b> → 위치 선택 → <b>테스트 모드</b>로 시작.</li>
+          <li>데이터 탭 위쪽에 보이는 <b>URL</b>을 복사합니다 → <code>https://내프로젝트-default-rtdb.firebaseio.com</code></li>
+          <li>아래 칸에 붙여넣고 <b>연결하기</b>. 규칙을 잠그려면 아래 규칙을 붙여넣으세요.</li>
+        </ol>
+        <pre class="rules" id="rulesBox">{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": true,
+        ".write": true
+      }
+    }
+  }
+}</pre>
+        <p class="warn">⚠️ 위 규칙은 URL을 아는 사람이면 누구나 읽고 쓸 수 있는 <b>테스트용</b>입니다. 공개 배포용 방에는 쓰지 말고, 끝나면 규칙을 닫아 두세요.</p>
+      </details>
+
+      <form id="dbForm" class="db-form">
+        <label class="field">
+          <span class="field-label">Database URL</span>
+          <input id="dbUrlInput" type="text" placeholder="https://my-office-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span class="field-label">방 코드 <em>같은 코드를 쓰면 같은 방입니다</em></span>
+          <div class="row">
+            <input id="roomInput" type="text" maxlength="24" autocomplete="off" spellcheck="false" />
+            <button class="btn btn-sm" id="btnGenRoom" type="button">새로 만들기</button>
+          </div>
+        </label>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="btnDisconnect" type="button" hidden>연결 해제</button>
+          <button class="btn btn-primary" id="btnDoConnect" type="submit">연결하기</button>
+        </div>
+        <p class="db-status" id="dbStatus"></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 도움말 모달 -->
+<div class="modal" id="helpModal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-card modal-small" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <header class="modal-head">
+      <h2 id="helpTitle">❔ 이렇게 써요</h2>
+      <button class="icon-btn" data-close="1" type="button" aria-label="닫기">✕</button>
+    </header>
+    <div class="modal-body">
+      <ul class="help-list">
+        <li><b>이동</b> — 맵을 클릭하거나 <kbd>WASD</kbd> / <kbd>방향키</kbd>, 모바일은 화면의 방향 버튼.</li>
+        <li><b>구역</b> — 워크스테이션·회의실·자료실·라운지에 들어가면 상태가 자동으로 바뀝니다.</li>
+        <li><b>대화</b> — 채팅을 보내면 내 캐릭터 머리 위에 말풍선이 뜹니다. 이모트도 말풍선으로 나갑니다.</li>
+        <li><b>보드</b> — 할 일과 메모는 같은 방의 모두에게 공유됩니다.</li>
+        <li><b>초대</b> — 오른쪽 위 <b>공유</b> 버튼을 누르면 이 방 링크가 복사됩니다.</li>
+        <li><b>실시간 DB</b> — Firebase URL을 연결하면 다른 기기·다른 피클과 위치·채팅·보드가 실시간으로 맞춰집니다.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
